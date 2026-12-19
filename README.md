@@ -1,8 +1,9 @@
 
 
-# ARAMS project city delivery
+# Autonomous City Delivery Robot
 
-There is a working video in this folder<br>
+[whole-system-working_speedup.webm](https://github.com/user-attachments/assets/51f83aaf-b9f1-4e62-9962-d6aee8df19d3)
+
 
 I started the recording after the car reached the first goal.<br>
 The car was able to reach three more goals until the navigation failed due to a timeout.<br>
