@@ -1,0 +1,20 @@
+# ROS 2 / colcon build artifacts
+arams_project/build/
+arams_project/install/
+arams_project/log/
+
+# Generic build folders anywhere
+build/
+install/
+log/
+
+# Python
+__pycache__/
+*.pyc
+*.egg-info/
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

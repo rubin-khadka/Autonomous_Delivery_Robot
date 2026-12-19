@@ -1,0 +1,70 @@
+#!/usr/bin/env python3
+
+import rclpy
+from rclpy.node import Node
+from sensor_msgs.msg import Image
+from cv_bridge import CvBridge
+import cv2 as cv
+
+class ImageProcessingNode(Node):
+    def __init__(self):
+        super().__init__('image_processing_node')
+        self.subscription = self.create_subscription(
+            Image,
+            'traffic_light_roi',
+            self.roi_callback,
+            10
+        )
+        
+        self.cv_bridge = CvBridge()
+        self.publisher_processing = self.create_publisher(Image, 'processed_image', 10)
+
+        # HSV values for red, yellow, and green
+        self.color_hsv_tr_li_red_l = (0, 200, 200)
+        self.color_hsv_tr_li_red_h = (2, 255, 255)
+        self.color_hsv_tr_li_yel_l = (29, 200, 200)
+        self.color_hsv_tr_li_yel_h = (31, 255, 255)
+        self.color_hsv_tr_li_grn_l = (59, 200, 200)
+        self.color_hsv_tr_li_grn_h = (61, 255, 255)
+
+    def roi_callback(self, msg):
+        # Convert ROS Image to OpenCV format
+        frame = self.cv_bridge.imgmsg_to_cv2(msg, desired_encoding='rgb8')
+
+        # Apply color filtering for red, yellow, and green
+        mask_red = cv.inRange(frame, self.color_hsv_tr_li_red_l, self.color_hsv_tr_li_red_h)
+        mask_yel = cv.inRange(frame, self.color_hsv_tr_li_yel_l, self.color_hsv_tr_li_yel_h)
+        mask_grn = cv.inRange(frame, self.color_hsv_tr_li_grn_l, self.color_hsv_tr_li_grn_h)
+
+        # Combine the masks to get the detected colors
+        mask_detected = mask_red | mask_yel | mask_grn
+
+        # Perform Hough Circle Transform to detect circular shapes (traffic lights)
+        circles = cv.HoughCircles(mask_detected, cv.HOUGH_GRADIENT, 1, mask_detected.shape[0] / 4, param1=200, param2=1)
+
+        # Draw circles on the original frame
+        if circles is not None:
+            circles = circles[0, :].astype(int)
+            for x, y, r in circles:
+                cv.circle(frame, (x, y), r, (0, 255, 0), 4)
+
+        # Convert the processed image back to ROS Image message
+        processed_msg = self.cv_bridge.cv2_to_imgmsg(frame, encoding='rgb8')
+
+        # Set the header of the processed message to match the original ROI image header
+        processed_msg.header = msg.header
+
+        # Publish the processed image
+        self.publisher_processing.publish(processed_msg)
+
+
+def main(args=None):
+    rclpy.init(args=args)
+    node = ImageProcessingNode()
+    rclpy.spin(node)
+    node.destroy_node()
+    rclpy.shutdown()
+
+if __name__ == '__main__':
+    main()
+

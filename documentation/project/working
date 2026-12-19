@@ -1,0 +1,154 @@
+#!/usr/bin/env python3
+
+import os
+import rclpy
+from rclpy.node import Node
+from sensor_msgs.msg import Image
+from cv_bridge import CvBridge
+import cv2
+import subprocess
+import numpy as np
+from ament_index_python.packages import get_package_share_directory
+
+# Complete your TrafficLightDetector class implementation
+
+class TrafficLightDetector(Node):
+    def __init__(self):
+        super().__init__('traffic_light_detection')
+        self.subscription = self.create_subscription(
+            Image,
+            '/prius/front_camera/image_raw',   # Change '/prius/front_camera/image_raw' to your actual camera topic
+            self.image_callback,
+            10   # Set the queue size as needed
+        )
+        self.bridge = CvBridge()
+        self.classes = ['traffic_light_red', 'traffic_light_yellow', 'traffic_light_green']
+
+        # Load the YOLOv4-tiny model here
+        package_share_path = get_package_share_directory('traffic_light_detection')
+        weights_path = package_share_path + '/weights/yolov4-tiny.weights'
+        cfg_path = package_share_path + '/weights/yolov4-tiny.cfg'
+        names_path = package_share_path + '/weights/arams_class.names'
+        self.yolo_model = self.load_yolo_model(weights_path, cfg_path, names_path)
+
+    def image_callback(self, msg):
+        # Convert Image message to OpenCV image format
+        cv_image = self.bridge.imgmsg_to_cv2(msg, 'bgr8')
+
+        # Define the paths to the YOLOv4-tiny model
+        package_share_path = get_package_share_directory('traffic_light_detection')
+        names_path = os.path.join(package_share_path, 'weights/arams_class.names')
+        weights_path = os.path.join(package_share_path, 'weights/yolov4-tiny.weights')
+        cfg_path = os.path.join(package_share_path, 'weights/yolov4-tiny.cfg')
+
+        # Create a temporary image file path
+        temp_image_path = os.path.join(package_share_path, 'temp_img/temp_image.jpg')  # You can change the path as needed
+
+        # Save the OpenCV image as a temporary file for YOLO inference
+        cv2.imwrite(temp_image_path, cv_image)
+
+        # Run YOLO inference on the image to detect objects
+        detected_objects = self.run_yolo_inference(temp_image_path, names_path, weights_path, cfg_path)
+
+        # Remove the temporary image file
+        if os.path.exists(temp_image_path):
+            os.remove(temp_image_path)
+
+        # Process the detected objects to identify traffic lights
+        traffic_lights = self.process_detected_objects(detected_objects)
+
+        # Process traffic light states (e.g., stop, go, slow down) based on the traffic_lights list
+        traffic_light_state = self.determine_traffic_light_state(traffic_lights)
+
+        # Implement your autonomous driving logic here based on traffic_light_state
+
+    def load_yolo_model(self, weights_path, cfg_path, names_path):
+        darknet_path = os.path.expanduser('~/darknet/darknet')  # Provide the correct path to the darknet executable
+        cmd = f'{darknet_path} detector test {names_path} {cfg_path} {weights_path} -dont_show'
+        process = subprocess.Popen(cmd, shell=True, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        return process
+        
+    def run_yolo_inference(self, image, names_path, weights_path, cfg_path):
+        darknet_path = os.path.expanduser('~/darknet/darknet')  # Provide the correct path to the darknet executable
+        cmd = f'{darknet_path} detector test {names_path} {cfg_path} {weights_path} {image} -dont_show'
+        process = subprocess.Popen(cmd, shell=True, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        output, _ = process.communicate()
+
+        # Parse the output and get the detected objects
+        detected_objects = self.parse_yolo_output(output)
+
+        return detected_objects
+
+    def parse_yolo_output(self, output):
+        # Implement the logic to parse the YOLO output and return the detected objects
+        lines = output.decode().split('\n')
+        detected_objects = []
+        for line in lines:
+            line = line.strip()
+            if line.startswith('traffic_light'):
+                class_name, confidence, x, y, width, height = line.split(' ')
+                class_index = self.classes.index(class_name)
+                detected_objects.append({
+                    'class_index': class_index,
+                    'x': int(x),
+                    'y': int(y),
+                    'width': int(width),
+                    'height': int(height),
+                    'confidence': float(confidence)
+                })
+
+        return detected_objects
+
+    def process_detected_objects(self, detected_objects):
+        traffic_lights = []
+
+        # Process the detected objects to identify traffic lights
+        for obj in detected_objects:
+            class_index = obj['class_index']
+            class_name = self.classes[class_index]
+
+            # Check if the detected object is a traffic light
+            if class_name.startswith('traffic_light'):
+                # Determine the traffic light state based on the class name
+                state = class_name.split('_')[-1]   # Get the last part of the class name (e.g., red, yellow, green)
+
+                # Add the traffic light to the list
+                traffic_light = {
+                    'x': obj['x'],
+                    'y': obj['y'],
+                    'width': obj['width'],
+                    'height': obj['height'],
+                    'state': state
+                }
+                traffic_lights.append(traffic_light)
+
+        return traffic_lights
+
+    def determine_traffic_light_state(self, traffic_lights):
+        # Implement logic to determine the overall traffic light state
+        # (e.g., 'stop', 'go', 'slow down') based on the states of individual traffic lights
+        # You can consider the positions and states of traffic lights to make decisions
+
+        # For example, a simple logic to check if there's any 'red' light among detected traffic lights:
+        red_light_detected = any(light['state'] == 'red' for light in traffic_lights)
+
+        if red_light_detected:
+            return 'stop'
+        else:
+            return 'go'
+
+def main(args=None):
+    rclpy.init(args=args)
+    node = TrafficLightDetector()
+
+    try:
+        rclpy.spin(node)
+    except KeyboardInterrupt:
+        pass
+
+    node.destroy_node()
+    rclpy.shutdown()
+
+if __name__ == '__main__':
+    main()
+

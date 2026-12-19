@@ -1,0 +1,17 @@
+detected_roi 1 and 2 video: 
+	the trained model detects all the traffic light
+	if there are multiple traffic lights , traffic light detection node choose a traffic light straight to the car's orientation
+	and publish a single ROI for processing.
+published_roi video:
+	how a published roi looks like, the ROI is published under traffic_light_roi topic
+image_processing video:
+	how the image looks like after all image processing is done
+	image processing node subscribes to the published traffic light roi
+	does image processing
+	pubishes the detected traffic color as string to topic traffic_light_color
+	cmd_vel_bypass node subscibes to this topic and stops the car when it receives red indication
+stop_go video:
+	the best i could take with the pc i have
+	it shows color detecting and stop and move
+	there is lot of delay though
+		

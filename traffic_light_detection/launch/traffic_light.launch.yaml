@@ -1,0 +1,12 @@
+launch:
+
+- node:
+    pkg: "traffic_light_detection"
+    exec: "traffic_light_detector"
+    name: "traffic_light_detection_node"
+
+- node:
+    pkg: "traffic_light_detection"
+    exec: "traffic_color_detector"
+    name: "image_processing_node"
+

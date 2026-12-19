@@ -1,0 +1,54 @@
+launch:
+
+
+- node:
+    pkg: "tf2_ros"
+    exec: "static_transform_publisher"
+    name: "parent_to_child_tf"
+    args: '-1.3 0.0 0.0 0.0 0.0 0.0 base_link rear_axel_center'
+
+- node:
+    pkg: "slam_toolbox"
+    exec: "sync_slam_toolbox_node"
+    name: "slam_toolbox"
+    param:
+    # ROS specific parameters
+    -
+      name: "odom_frame"
+      value: "odom"
+    -
+      name: "map_frame"
+      value: "map"
+    -
+      name: "base_frame"
+      value: "rear_axel_center"
+    -
+      name: "scan_topic"
+      value: "/prius/merged/scan"
+    -
+      name: "resolution"
+      value: 0.4
+    # algorithm specific parameters
+    -
+      name: "mode"
+      value: "mapping" #localization
+    -
+      name: "enable_interactive_mode"
+      value: True
+
+    -
+      name: "use_scan_matching"
+      value: False
+    -
+      name: "use_scan_barycenter"
+      value: True
+    -
+      name: "do_loop_closing"
+      value: True
+
+    -
+      name: "correlation_search_space_dimension"
+      value: 2.0
+    -
+      name: "loop_search_space_dimension"
+      value: 80.0

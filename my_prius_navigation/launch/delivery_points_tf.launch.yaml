@@ -1,0 +1,91 @@
+launch:        
+
+- node:
+    pkg: "tf2_ros"
+    exec: "static_transform_publisher"
+    name: "parent_to_child_tf"
+    args: '-14.0 68.0 0.0 0.0 0.0 0.0 map delivery_01'
+
+- node:
+    pkg: "tf2_ros"
+    exec: "static_transform_publisher"
+    name: "parent_to_child_tf"
+    args: '-14.0 27.0 0.0 0.0 0.0 0.0 map delivery_02'
+
+- node:
+    pkg: "tf2_ros"
+    exec: "static_transform_publisher"
+    name: "parent_to_child_tf"
+    args: '-29.0 -1.0 0.0 0.0 0.0 0.0 map delivery_03'
+
+- node:
+    pkg: "tf2_ros"
+    exec: "static_transform_publisher"
+    name: "parent_to_child_tf"
+    args: '-14.0 -28.0 0.0 0.0 0.0 0.0 map delivery_04'
+
+- node:
+    pkg: "tf2_ros"
+    exec: "static_transform_publisher"
+    name: "parent_to_child_tf"
+    args: '-37.0 -45.0 0.0 0.0 0.0 0.0 map delivery_05'
+
+- node:
+    pkg: "tf2_ros"
+    exec: "static_transform_publisher"
+    name: "parent_to_child_tf"
+    args: '-14.0 -68.0 0.0 0.0 0.0 0.0 map delivery_06'
+
+- node:
+    pkg: "tf2_ros"
+    exec: "static_transform_publisher"
+    name: "parent_to_child_tf"
+    args: '0.0 -1.0 0.0 0.0 0.0 0.0 map delivery_07'
+
+- node:
+    pkg: "tf2_ros"
+    exec: "static_transform_publisher"
+    name: "parent_to_child_tf"
+    args: '18.0 -44.0 0.0 0.0 0.0 0.0 map delivery_08'
+
+- node:
+    pkg: "tf2_ros"
+    exec: "static_transform_publisher"
+    name: "parent_to_child_tf"
+    args: '29.0 -1.0 0.0 0.0 0.0 0.0 map delivery_09'
+
+- node:
+    pkg: "tf2_ros"
+    exec: "static_transform_publisher"
+    name: "parent_to_child_tf"
+    args: '44.0 9.0 0.0 0.0 0.0 0.0 map delivery_10'
+
+- node:
+    pkg: "tf2_ros"
+    exec: "static_transform_publisher"
+    name: "parent_to_child_tf"
+    args: '46.0 -25.0 0.0 0.0 0.0 0.0 map delivery_11'
+
+- node:
+    pkg: "tf2_ros"
+    exec: "static_transform_publisher"
+    name: "parent_to_child_tf"
+    args: '66.0 0.0 0.0 0.0 0.0 0.0 map delivery_12'
+
+- node:
+    pkg: "tf2_ros"
+    exec: "static_transform_publisher"
+    name: "parent_to_child_tf"
+    args: '87.0 46.0 0.0 0.0 0.0 0.0 map delivery_13'
+
+- node:
+    pkg: "tf2_ros"
+    exec: "static_transform_publisher"
+    name: "parent_to_child_tf"
+    args: '89.0 -1.0 0.0 0.0 0.0 0.0 map delivery_14'
+
+- node:
+    pkg: "tf2_ros"
+    exec: "static_transform_publisher"
+    name: "parent_to_child_tf"
+    args: '90.0 -47.0 0.0 0.0 0.0 0.0 map delivery_15'

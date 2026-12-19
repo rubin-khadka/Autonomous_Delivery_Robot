@@ -1,0 +1,147 @@
+import os
+import rclpy
+from rclpy.node import Node
+import cv2
+import sys
+sys.path.append(os.path.expanduser('/home/rubin/darknet/')) 
+import darknet
+from cv_bridge import CvBridge
+from sensor_msgs.msg import Image
+from std_msgs.msg import Header
+from cv_bridge import CvBridge
+
+class TrafficLightDetectionNode(Node):
+    def __init__(self):
+        super().__init__('traffic_light_detection')
+        # Initialize YOLO Darknet model
+        self.network, self.class_names, _ = darknet.load_network(
+            "/home/rubin/arams_project/src/traffic_light_detection/weights/yolov4-tiny.cfg",
+            "/home/rubin/arams_project/src/traffic_light_detection/weights/arams.data",
+            "/home/rubin/arams_project/src/traffic_light_detection/weights/yolov4-tiny.weights",
+            batch_size=1
+        )
+        self.cv_bridge = CvBridge()
+        self.image_sub = self.create_subscription(
+            Image,
+            '/prius/front_camera/image_raw',  
+            self.image_callback,
+            qos_profile=5
+        )
+        self.traffic_light_roi_pub = self.create_publisher(Image, 'traffic_light_roi', qos_profile=5)
+        self.image_transport_pub = self.create_publisher(Image, 'detected_traffic_light', qos_profile=5)
+
+    def image_callback(self, msg):
+        
+        # Convert ROS Image to OpenCV format
+        cv_image = self.cv_bridge.imgmsg_to_cv2(msg, desired_encoding='rgb8')
+        # Perform traffic light detection
+        detections = self.image_detection(cv_image)
+        # Publish the detected traffic light image
+        self.publish_detected_image(cv_image, detections, msg.header)
+
+    def image_detection(self, image):
+        print("Performing traffic light detection...")
+
+        # Print the original image size
+        img_height, img_width, _ = image.shape
+        print(f"Original image size: {img_width}x{img_height}")
+
+        # Perform traffic light detection using YOLO Darknet
+        width = darknet.network_width(self.network)
+        height = darknet.network_height(self.network)
+        print(f"Darknet input size: {width}x{height}")
+
+        darknet_image = darknet.make_image(width, height, 3)
+        thresh = 0.7
+
+        image_rgb = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
+        image_resized = cv2.resize(image_rgb, (width, height), interpolation=cv2.INTER_LINEAR)
+
+        # Print the resized image size
+        resized_height, resized_width, _ = image_resized.shape
+        print(f"Resized image size: {resized_width}x{resized_height}")
+
+        print("Converting image to Darknet format...")
+        darknet.copy_image_from_bytes(darknet_image, image_resized.tobytes())
+
+        print("Running YOLO detection...")
+        detections = darknet.detect_image(self.network, self.class_names, darknet_image, thresh=thresh)
+        darknet.free_image(darknet_image)
+
+        if detections:
+            print(f"Number of detections: {len(detections)}")
+            for idx, (label, confidence, bbox) in enumerate(detections):
+                x, y, w, h = bbox
+
+                # Calculate scaling factors
+                width_scale = img_width / width
+                height_scale = img_height / height
+
+                # Convert the bounding box coordinates from Darknet input size to original image size
+                x = int((x - w/2) * width_scale)
+                y = int((y - h/2) * height_scale)
+                w = int(w * width_scale)
+                h = int(h * height_scale)
+
+                print(f"Detection {idx + 1}:")
+                print(f"  - Class Label: {label}")
+                print(f"  - Confidence: {confidence}")
+                print(f"  - Bounding Box (x, y, w, h): ({x}, {y}, {w}, {h})")
+
+            return detections
+        else:
+            print("No traffic light detections.")
+            return []
+
+
+    def publish_detected_image(self, image, detections, header):
+
+        print("Publishing detected traffic light image...")
+
+        # Rescale the detections to the original image size
+        img_height, img_width, _ = image.shape
+
+        if detections:
+            for idx, (label, confidence, bbox) in enumerate(detections):
+                x, y, w, h = bbox
+                # Convert the bounding box coordinates from Darknet input size to original image size
+                x = int((x - w/2) * img_width / 416)
+                y = int((y - h/2) * img_height / 416)
+                w = int(w * img_width / 416)
+                h = int(h * img_height / 416)
+
+                # Draw bounding box on the image
+                cv2.rectangle(image, (x, y), (x + w, y + h), (0, 255, 0), 2)
+
+                # Extract the region of interest (ROI) for color detection
+                roi = image[y:y + h, x:x + w]
+
+                # Convert OpenCV format back to ROS Image
+                roi_msg = self.cv_bridge.cv2_to_imgmsg(roi, encoding='rgb8')
+
+                # Set the header of the ROI message to match the original image header
+                roi_msg.header = header
+
+                # Publish the ROI on the 'traffic_light_roi' topic
+                self.traffic_light_roi_pub.publish(roi_msg)
+
+        # Convert the whole image with bounding boxes to ROS Image
+        detected_msg = self.cv_bridge.cv2_to_imgmsg(image, encoding='rgb8')
+
+        # Set the header of the detected_msg to match the original image header
+        detected_msg.header = header
+
+        # Publish the image with bounding boxes on the same topic (for visualization)
+        self.image_transport_pub.publish(detected_msg)
+
+
+def main(args=None):
+    rclpy.init(args=args)
+    node = TrafficLightDetectionNode()
+    rclpy.spin(node)
+    node.destroy_node()
+    rclpy.shutdown()
+
+if __name__ == '__main__':
+    main()
+
