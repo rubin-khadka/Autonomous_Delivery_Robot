@@ -2,11 +2,6 @@
 
 # ARAMS_project_city_delivery DOCU
 
-this is the project work for the arams class<br>
-done by<br>
-**Rubin Khadka Chhetri**<br>
-**Marco Ruchay**<br>
-
 There is a working video in this folder<br>
 I'm sorry about the quality, but my PC was not able to handle<br>
 a screencast and the ros stuff at the same time.<br>

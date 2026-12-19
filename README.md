@@ -1,10 +1,5 @@
 # ARAMS_project_city_delivery
 
-this is the project work for the arams class<br>
-done by<br>
-**Rubin Khadka Chhetri**<br>
-**Marco Ruchay**<br>
-
 Here are some information about installation and running everything.
 The documentation is placed in the **/documation folder**.
 
