@@ -8,9 +8,9 @@ I started the recording after the car reached the first goal.<br>
 The car was able to reach three more goals until the navigation failed due to a timeout.<br>
 There are also more videos and images in the /videos folder.<br>
 
-# Navigation
+## Navigation
 
-## Slam (generating a map)
+### Slam (generating a map)
 We were not able to get the "scan matching" functioning<br>
 so that, after driving one circle around the the Block,<br>
 the crossing is recognized and the map is squeezed,<br>
@@ -34,14 +34,14 @@ we reduced the resolution of the map.<br>
 Anyway a such a resolution is not necessary to get the navigaton right.<br>
 We chose a resolution of 0.4 m/px.<br>
 
-## Delivery positions
+### Delivery positions
 For the delivery positons we were given a picture with 15 rough positions.<br>
 To figure out the coordinates relative to "map" we made a lauchfile<br>
 my_prius_navigation/launch/delivery_points_tf.launch.yaml<br>
 with 15 static transforms which represent the delivery places.<br>
 This way they can be be displayed in rviz.
 
-## Localization
+### Localization
 The used map (full_map) is started with this launch.<br>
 This is the currently used is:<br>
 my_prius_navigation/localization.launch.yaml<br>
@@ -49,8 +49,6 @@ There are some issues with the localization,<br>
 that it twists alot when corners where driven<br>
 and somtimes just jumps away when got too bad<br>
 can be seen in /videos/issues/localization/<br>
-
-## Navigation
 
 ### cmd_vel Topic forwarding
 
@@ -125,7 +123,7 @@ We started with the autoexplorer template form labsession and rewrote the node a
 Then we added the requst to GetGoals and the controlllogic.<br>
 The coordinates are hardcoded at the top<br>
 
-# Image Processing
+## Image Processing
 
 ### Traffic light detection
 The darknet_ros package suggested in the tutorial do not work with ros2. <br>
@@ -193,9 +191,9 @@ We considered or tried to use three methods to solve this: <br>
 Instead of making one more node to do this, its done directly in traffic detection node before publishing the ROI.<br>
 
 ### Issues
-  -As mentioned, the yolo model isnt properly trained so the traffic detection system is not that pretty.<br>
-  -The car do not turn around, so if the delivery destination is opposite to current position, the car just <br>
+  - As mentioned, the yolo model isnt properly trained so the traffic detection system is not that pretty.<br>
+  - The car do not turn around, so if the delivery destination is opposite to current position, the car just <br>
    drives backward till the new destination is reached.<br> 
-  -Also the image processing take lot of time to process, so the car receives the traffic light color message<br>
+  - Also the image processing take lot of time to process, so the car receives the traffic light color message<br>
    a bit late.
 
