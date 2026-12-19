@@ -68,7 +68,7 @@ The driving model there is a differcial drive, but the prius is not.<br>
 But if we consider the middel of the rear axel of a ackerman drive,<br>
 it behaves similar, exept it can not rotate in place.<br>
 So we made a static transform rear_axel_center and use this as the base_link for naviagtion<br>
-![rear_axel_center](driving_a_corner.png "rear axle center as base_link")
+![rear_axel_center](/documentation/driving_a_corner.png "rear axle center as base_link")
 
 We alterd the standart behavior tree an throw out the "spin" recovery<br>
 **important note:** in the nav2_params.yaml there is an absolute path to the bahaviortree.<br>
@@ -90,7 +90,7 @@ With the option "DUBIN" it makes loops to turn which don't fit in a street,<br>
 so the option "REEDS_SHEPP" is the way to go which allows forward and backward movment<br>
 to turn beautifully on a crossing like everone would do intuitivly in the real world.<br>
 Like here:<br>
-![smac planner with REEDS_SHEPP](smac_plan.png "smac planner with REEDS_SHEPP")
+![smac planner with REEDS_SHEPP](/documentation/smac_plan.png "smac planner with REEDS_SHEPP")
 The problem here was, that the car got stuck on these direktion changes,<br>
 because the local planner (controller) was jumping between the forward and backward path,<br>
 because both paths were in reach for the controller.<br>
@@ -143,13 +143,13 @@ First we trained the model with about 200 images, 2nd was with 500 and 3rd was w
 And it is still not properly trained. <br>
 It does detects all the traffic light but you have be close to the traffic lights.<br>
 like here:<br>
-![traffic yolo detection](traffic_yolo_detection.png "traffic light detection by model")
+![traffic yolo detection](/documentation/traffic_yolo_detection.png "traffic light detection by model")
 its already crossed the intersection and now its detecting the traffic light. <br>
 Trained the model 3 times still did not work properly.<br>
 
 After the traffic light detection it does publish the traffic light ROI properly.<br>
 like here:<br>
-![traffic light roi](traffic_light_roi.png "traffic light roi")
+![traffic light roi](/documentation/traffic_light_roi.png "traffic light roi")
 
 **Important note:** <br>
 In traffic_light_detection.py file, please change directory of darknet to your own (line 10)<br>
@@ -162,7 +162,7 @@ We tried to fix it but it just does not work.<br>
 This node is working properly as it is supposed to be. <br>
 It subscribes to traffic light roi and does necessary image processing to extract traffic light color.<br>
 like here: the image above is processed to get following image,<br>
-![processed roi image](processed_img_opencv.png "processed roi image")<br>
+![processed roi image](/documentation/processed_img_opencv.png "processed roi image")<br>
 After the image processing, this node publishes the detected color as string.<br>
 cmd_vel_bypass node subscribes to the published detected color.<br>
 This node then stops the car according to received string message. <br>
